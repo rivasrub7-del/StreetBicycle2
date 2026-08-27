@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bicycle in the Street - Retro Arcade Beat 'em Up</title>
+    <!-- Google Fonts for Street Fighter / Arcade vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #0b0b0b;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), 
+                              repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(255,255,255,0.03) 20px, rgba(255,255,255,0.03) 40px);
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .arcade-title {
+            font-family: 'Teko', sans-serif;
+            font-size: 3.5rem;
+            color: #ffd700;
+            text-transform: uppercase;
+            font-style: italic;
+            text-shadow: 3px 3px 0px #ff4500, 6px 6px 0px #000000;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #00ffff;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        .arcade-btn {
+            background: linear-gradient(135deg, #ff4500, #ff8c00);
+            border: 3px solid #fff;
+            color: white;
+            font-family: 'Teko', sans-serif;
+            font-size: 2.2rem;
+            padding: 10px 35px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-style: italic;
+            border-radius: 8px;
+            box-shadow: 0px 6px 0px #b22222, 0px 10px 20px rgba(0,0,0,0.5);
+            transition: all 0.1s ease;
+        }
+
+        .arcade-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0px 2px 0px #b22222, 0px 5px 10px rgba(0,0,0,0.5);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .select-screen h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: 2.8rem;
+            color: #fff;
+            text-transform: uppercase;
+            font-style: italic;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px #ff4500;
+        }
+
+        .characters-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .char-card {
+            background: #1a1a1a;
+            border: 3px solid #333;
+            border-radius: 12px;
+            width: 200px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .char-card:hover {
+            border-color: #ffd700;
+            transform: scale(1.03);
+            box-shadow: 0px 0px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .arcade-avatar-box {
+            width: 100%;
+            height: 90px;
+            background: #111;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .avatar-head {
+            width: 48px;
+            height: 48px;
+            background: #f1c27d;
+            position: relative;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .eye-left, .eye-right {
+            position: absolute;
+            top: 18px;
+            width: 5px;
+            height: 5px;
+            background: #000;
+            border-radius: 50%;
+        }
+        .eye-left { left: 12px; }
+        .eye-right { right: 12px; }
+
+        .smile-mouth {
+            position: absolute;
+            bottom: 10px;
+            left: 17px;
+            width: 12px;
+            height: 6px;
+            border-bottom: 3px solid #d63031;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .hair-bow {
+            position: absolute;
+            top: -10px;
+            right: 4px;
+            width: 12px;
+            height: 6px;
+            background: #fff;
+            border-radius: 4px;
+            z-index: 5;
+            transform: rotate(15deg);
+        }
+
+        .pichus-hair {
+            position: absolute;
+            top: -5px;
+            left: -2px;
+            right: -2px;
+            height: 18px;
+            background: #00a8ff;
+            border-radius: 50% 50% 20% 20%;
+        }
+
+        .pory-hair {
+            position: absolute;
+            top: -6px;
+            left: -4px;
+            right: -4px;
+            height: 20px;
+            background: #ff6b81;
+            border-radius: 50% 50% 20% 20%;
+            z-index: 2;
+        }
+
+        .char-card h3 {
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            color: #ffd700;
+            margin-bottom: 2px;
+            line-height: 1;
+        }
+
+        .char-role {
+            font-size: 0.7rem;
+            color: #00ffff;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .char-desc {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-bottom: 12px;
+            line-height: 1.2;
+            min-height: 35px;
+        }
+
+        .select-btn {
+            background: #00ffff;
+            color: #000;
+            border: none;
+            width: 100%;
+            padding: 6px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        #gameScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        canvas {
+            border: 3px solid #333;
+            border-radius: 8px;
+            box-shadow: 0px 8px 25px rgba(0,0,0,0.8);
+            background: #111;
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            aspect-ratio: 2 / 1;
+        }
+
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 6px;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            color: #ffd700;
+            text-transform: uppercase;
+        }
+
+        /* Botones de control táctil para celular */
+        .touch-controls {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 10px;
+            gap: 15px;
+        }
+
+        .touch-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.8rem;
+            padding: 12px 0;
+            border-radius: 10px;
+            text-transform: uppercase;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .touch-btn:active {
+            background: rgba(0, 255, 255, 0.4);
+            border-color: #00ffff;
+        }
+
+        .controls-hint {
+            margin-top: 8px;
+            color: #888;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* Aviso para girar dispositivo en móviles */
+        #rotateWarning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #070b12;
+            color: #ffffff;
+            z-index: 99999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        #rotateWarning h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: 3.2rem;
+            color: #ffd700;
+            margin-bottom: 12px;
+            text-shadow: 2px 2px 0px #ff4500;
+        }
+
+        #rotateWarning p {
+            font-size: 1rem;
+            color: #00ffff;
+            max-width: 320px;
+            line-height: 1.4;
+            font-weight: 800;
+        }
+
+        /* Detecta cuando el celular está en vertical y muestra el aviso */
+        @media screen and (max-width: 900px) and (orientation: portrait) {
+            #rotateWarning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Aviso de rotación de pantalla -->
+    <div id="rotateWarning">
+        <h2>¡Gira tu dispositivo! 📱🔄</h2>
+        <p>Coloca tu teléfono en posición horizontal para vivir la experiencia completa en la calle.</p>
+    </div>
+
+    <div class="container">
+        <!-- TITLE SCREEN -->
+        <div id="titleScreen">
+            <h1 class="arcade-title">Bicycle in the Street</h1>
+            <div class="subtitle">Turbo Hardcore Mode</div>
+            <button class="arcade-btn" onclick="showCharacterSelect()">Start Game</button>
+        </div>
+
+        <!-- CHARACTER SELECT -->
+        <div id="charSelectScreen" class="select-screen hidden">
+            <h2>Select Your Rider</h2>
+            <div class="characters-grid">
+                <div class="char-card" onclick="prepareGame('Pichus')">
+                    <div class="arcade-avatar-box" style="border-left: 4px solid #00a8ff;">
+                        <div class="avatar-head">
+                            <div class="pichus-hair"></div>
+                            <div class="eye-left"></div>
+                            <div class="eye-right"></div>
+                            <div class="smile-mouth"></div>
+                        </div>
+                    </div>
+                    <h3>Pichus</h3>
+                    <div class="char-role" style="color: #00a8ff;">Boy / Street Rider</div>
+                    <p class="char-desc">Esquiva obstáculos masivos a máxima velocidad.</p>
+                    <button class="select-btn" style="background: #00a8ff; color: #fff;">Choose Pichus</button>
+                </div>
+
+                <div class="char-card" onclick="prepareGame('Pory')">
+                    <div class="arcade-avatar-box" style="border-left: 4px solid #ff6b81;">
+                        <div class="avatar-head">
+                            <div class="hair-bow"></div>
+                            <div class="pory-hair"></div>
+                            <div class="eye-left"></div>
+                            <div class="eye-right"></div>
+                            <div class="smile-mouth"></div>
+                        </div>
+                    </div>
+                    <h3>Pory</h3>
+                    <div class="char-role" style="color: #ff6b81;">Girl / Speedster</div>
+                    <p class="char-desc">Domina el turbo y sobrevive al apagón psicodélico.</p>
+                    <button class="select-btn" style="background: #ff6b81; color: #fff;">Choose Pory</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div id="gameScreen" class="hidden">
+            <div class="game-hud">
+                <span id="hudPlayer">Rider: Pichus</span>
+                <span id="hudEnvironment">🌙 Noche</span>
+                <span id="hudTime">Time: 0s</span>
+            </div>
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <!-- Controles para Celular / Táctil -->
+            <div class="touch-controls">
+                <button class="touch-btn" id="btnUp">▲ ARRIBA</button>
+                <button class="touch-btn" id="btnDown">▼ ABAJO</button>
+            </div>
+
+            <div class="controls-hint">Usa los botones táctiles o <strong>FLECHAS / W-S</strong> en teclado</div>
+        </div>
+    </div>
+
+    <script>
+        let playerChoice = '';
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameRunning = false;
+        let isCountingDown = false;
+        let countdownValue = 3;
+        let countdownTimer = null;
+
+        let gameOverState = false;
+        let gameOverMessage = '';
+
+        let survivalTime = 0;
+        let timeInterval = null;
+        let roadScroll = 0;
+        let currentLevel = 1;
+
+        const roadTop = 200;
+        const roadBottom = 350;
+
+        let player = {
+            x: 100,
+            y: 280,
+            width: 45,
+            height: 55,
+            speed: 6.0,
+            steerAngle: 0,
+            isFallingIntoManhole: false,
+            fallProgress: 0,
+            targetManhole: null,
+            isFlyingAway: false,
+            flyProgress: 0,
+            flyStartX: 0,
+            flyStartY: 0
+        };
+
+        let keys = {};
+        let blackoutTimer = 0;
+        let isBlackout = false;
+        let blackoutDuration = 0;
+
+        let speedParticles = [];
+
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (gameOverState && (e.code === 'Enter' || e.code === 'Space')) {
+                location.reload();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        // Configurar botones táctiles para móviles y reinicio rápido al morir tocando la pantalla
+        const setupTouchButton = (id, codeName) => {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+
+            ['mousedown', 'touchstart'].forEach(evt => {
+                btn.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    keys[codeName] = true;
+                    if (gameOverState) location.reload();
+                });
+            });
+
+            ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(evt => {
+                btn.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    keys[codeName] = false;
+                });
+            });
+        };
+
+        setupTouchButton('btnUp', 'ArrowUp');
+        setupTouchButton('btnDown', 'ArrowDown');
+
+        // Reinicio rápido tocando cualquier parte del canvas/pantalla al perder
+        window.addEventListener('touchstart', (e) => {
+            if (gameOverState) {
+                e.preventDefault();
+                location.reload();
+            }
+        }, { passive: false });
+
+        window.addEventListener('mousedown', (e) => {
+            if (gameOverState) {
+                location.reload();
+            }
+        });
+
+        let obstacles = [];
+        let obstacleTimer = 0;
+
+        function showCharacterSelect() {
+            document.getElementById('titleScreen').classList.add('hidden');
+            document.getElementById('charSelectScreen').classList.remove('hidden');
+        }
+
+        function prepareGame(character) {
+            playerChoice = character;
+            document.getElementById('charSelectScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('hudPlayer').innerText = `Rider: ${playerChoice}`;
+            
+            survivalTime = 0;
+            roadScroll = 0;
+            obstacles = [];
+            speedParticles = [];
+            currentLevel = 1;
+            player.y = 280;
+            player.x = 100;
+            player.steerAngle = 0;
+            player.isFallingIntoManhole = false;
+            player.fallProgress = 0;
+            player.targetManhole = null;
+            player.isFlyingAway = false;
+            player.flyProgress = 0;
+            blackoutTimer = 0;
+            isBlackout = false;
+            blackoutDuration = 0;
+            gameOverState = false;
+
+            if (timeInterval) clearInterval(timeInterval);
+
+            isCountingDown = true;
+            countdownValue = 3;
+            
+            drawScene();
+
+            countdownTimer = setInterval(() => {
+                countdownValue--;
+                if (countdownValue < 0) {
+                    clearInterval(countdownTimer);
+                    isCountingDown = false;
+                    gameRunning = true;
+                    
+                    timeInterval = setInterval(() => {
+                        if (gameRunning) {
+                            survivalTime++;
+                            document.getElementById('hudTime').innerText = `Time: ${survivalTime}s`;
+                        }
+                    }, 1000);
+
+                    requestAnimationFrame(updateGame);
+                } else {
+                    drawScene();
+                }
+            }, 1000);
+        }
+
+        function spawnObstacle() {
+            const types = ['barril_explosivo', 'coche', 'camion', 'alcantarilla'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            let width = 50; 
+            let height = 45;
+
+            if (type === 'coche') {
+                width = 100;
+                height = 45;
+            } else if (type === 'camion') {
+                width = 140;
+                height = 55;
+            } else if (type === 'barril_explosivo') {
+                width = 46; 
+                height = 48;
+            } else if (type === 'alcantarilla') {
+                width = 65; 
+                height = 55;
+            }
+
+            const randomY = roadTop + Math.random() * (roadBottom - roadTop - height + 10);
+
+            obstacles.push({
+                x: canvas.width,
+                y: randomY,
+                width: width,
+                height: height,
+                type: type,
+                speedMultiplier: 1 + (currentLevel - 1) * 0.25
+            });
+        }
+
+        function updateGame() {
+            if (!gameRunning) return;
+
+            if (survivalTime >= 15 && survivalTime < 30) {
+                currentLevel = 2; 
+            } else if (survivalTime >= 30) {
+                currentLevel = 3; 
+            }
+
+            let envText = "🌙 Noche";
+            if (currentLevel === 2) envText = "☀️ Mañana";
+            if (currentLevel === 3) envText = "🌇 Atardecer";
+            document.getElementById('hudEnvironment').innerText = envText;
+
+            if (player.isFallingIntoManhole) {
+                player.fallProgress += 0.05;
+                if (player.targetManhole) {
+                    player.x = player.targetManhole.x + (player.targetManhole.width / 2) - (player.width / 2);
+                    player.y = player.targetManhole.y + (player.targetManhole.height / 2) - (player.height / 2);
+                }
+                drawScene();
+                if (player.fallProgress >= 1) {
+                    gameRunning = false;
+                    if (timeInterval) clearInterval(timeInterval);
+                    gameOverState = true;
+                    gameOverMessage = playerChoice === 'Pichus' ? "¡ADIÓS PICHUS!" : "¡ADIÓS PORY!";
+                    drawScene();
+                } else {
+                    requestAnimationFrame(updateGame);
+                }
+                return;
+            }
+
+            if (player.isFlyingAway) {
+                player.flyProgress += 0.035;
+                let targetX = 430; 
+                let targetY = 70;  
+                player.x = player.flyStartX + (targetX - player.flyStartX) * player.flyProgress;
+                let parabolicArch = Math.sin(player.flyProgress * Math.PI) * 150;
+                player.y = player.flyStartY + (targetY - player.flyStartY) * player.flyProgress - parabolicArch;
+                drawScene();
+                if (player.flyProgress >= 1) {
+                    gameRunning = false;
+                    if (timeInterval) clearInterval(timeInterval);
+                    gameOverState = true;
+                    gameOverMessage = playerChoice === 'Pichus' ? "¡ADIÓS PICHUS!" : "¡ADIÓS PORY!";
+                    drawScene();
+                } else {
+                    requestAnimationFrame(updateGame);
+                }
+                return;
+            }
+
+            let isMovingVertically = false;
+            if ((keys['ArrowUp'] || keys['KeyW']) && player.y > roadTop) {
+                player.y -= player.speed;
+                player.steerAngle = -0.35;
+                isMovingVertically = true;
+            } else if ((keys['ArrowDown'] || keys['KeyS']) && player.y < roadBottom) {
+                player.y += player.speed;
+                player.steerAngle = 0.35;
+                isMovingVertically = true;
+            } else {
+                player.steerAngle *= 0.8;
+            }
+
+            for(let p = 0; p < 2; p++) {
+                speedParticles.push({
+                    x: player.x + 10 + Math.random() * 20,
+                    y: player.y + player.height - 5,
+                    vx: -(8 + Math.random() * 6),
+                    vy: (Math.random() - 0.5) * 2,
+                    size: 2 + Math.random() * 4,
+                    color: Math.random() > 0.4 ? (currentLevel === 2 ? '#bdc3c7' : '#95a5a6') : '#00ffff',
+                    life: 1.0,
+                    decay: 0.04 + Math.random() * 0.04
+                });
+            }
+
+            for(let i = speedParticles.length - 1; i >= 0; i--) {
+                let pt = speedParticles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life -= pt.decay;
+                if (pt.life <= 0) {
+                    speedParticles.splice(i, 1);
+                }
+            }
+
+            let currentRoadSpeed = 7.5 + (currentLevel - 1) * 2.0;
+            roadScroll += currentRoadSpeed;
+
+            if (currentLevel === 1) {
+                blackoutTimer++;
+                if (!isBlackout && blackoutTimer > 600) {
+                    isBlackout = true;
+                    blackoutDuration = 60;
+                    blackoutTimer = 0;
+                }
+                if (isBlackout) {
+                    blackoutDuration--;
+                    if (blackoutDuration <= 0) {
+                        isBlackout = false;
+                    }
+                }
+            } else {
+                isBlackout = false;
+            }
+
+            obstacleTimer++;
+            let spawnInterval = Math.max(30, 60 - (currentLevel - 1) * 15);
+            if (obstacleTimer > spawnInterval) {
+                spawnObstacle();
+                obstacleTimer = 0;
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= currentRoadSpeed * obstacles[i].speedMultiplier;
+                let obs = obstacles[i];
+                
+                let playerHitbox = { 
+                    x: player.x + 12, 
+                    y: player.y + 22, 
+                    width: player.width - 24, 
+                    height: player.height - 28 
+                };
+
+                let obsHitbox;
+                if (obs.type === 'alcantarilla') {
+                    obsHitbox = { 
+                        x: obs.x + 22, 
+                        y: obs.y + (obs.height * 0.55), 
+                        width: obs.width - 44, 
+                        height: (obs.height * 0.25) 
+                    };
+                } else {
+                    obsHitbox = { 
+                        x: obs.x + 10, 
+                        y: obs.y + (obs.height * 0.5), 
+                        width: obs.width - 20, 
+                        height: (obs.height * 0.45) 
+                    };
+                }
+                
+                let collisionX = playerHitbox.x < obsHitbox.x + obsHitbox.width && playerHitbox.x + playerHitbox.width > obsHitbox.x;
+                let collisionY = playerHitbox.y < obsHitbox.y + obsHitbox.height && playerHitbox.y + playerHitbox.height > obsHitbox.y;
+                
+                if (collisionX && collisionY) {
+                    if (obs.type === 'alcantarilla') {
+                        player.isFallingIntoManhole = true;
+                        player.targetManhole = obs;
+                    } else {
+                        player.isFlyingAway = true;
+                        player.flyProgress = 0;
+                        player.flyStartX = player.x;
+                        player.flyStartY = player.y;
+                    }
+                }
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i, 1);
+                }
+            }
+            drawScene();
+            requestAnimationFrame(updateGame);
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let statueX = 420 - (roadScroll * 0.05) % 900;
+            if (statueX < -80) statueX += 900;
+
+            if (isBlackout) {
+                ctx.fillStyle = '#020205';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                if (currentLevel === 1) {
+                    ctx.fillStyle = '#0a192f'; 
+                    ctx.fillRect(0, 0, canvas.width, roadTop - 40);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(100, 40, 2, 2); ctx.fillRect(300, 25, 3, 3); ctx.fillRect(550, 50, 2, 2); ctx.fillRect(700, 30, 3, 3);
+                } else if (currentLevel === 2) {
+                    let morningGrad = ctx.createLinearGradient(0, 0, 0, roadTop - 40);
+                    morningGrad.addColorStop(0, '#1e90ff');
+                    morningGrad.addColorStop(0.7, '#70a1ff');
+                    morningGrad.addColorStop(1, '#e8f4f8');
+                    ctx.fillStyle = morningGrad;
+                    ctx.fillRect(0, 0, canvas.width, roadTop - 40);
+                    ctx.fillStyle = '#fff200';
+                    ctx.beginPath();
+                    ctx.arc(700, 45, 28, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    let duskGrad = ctx.createLinearGradient(0, 0, 0, roadTop - 40);
+                    duskGrad.addColorStop(0, '#8e44ad');
+                    duskGrad.addColorStop(0.6, '#e74c3c');
+                    duskGrad.addColorStop(1, '#f39c12');
+                    ctx.fillStyle = duskGrad;
+                    ctx.fillRect(0, 0, canvas.width, roadTop - 40);
+                    ctx.fillStyle = '#ffbe76';
+                    ctx.beginPath();
+                    ctx.arc(200, roadTop - 45, 30, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                let bgOffset = (roadScroll * 0.25) % canvas.width;
+                for(let i = -1; i <= 2; i++) {
+                    let bx = i * 240 - bgOffset;
+                    drawRoundedBuilding(bx + 10, 60, 65, 100, currentLevel);
+                    drawRoundedBuilding(bx + 90, 30, 85, 130, currentLevel);
+                    drawRoundedBuilding(bx + 190, 75, 50, 85, currentLevel);
+                }
+
+                ctx.fillStyle = currentLevel === 1 ? '#0d131f' : (currentLevel === 2 ? '#b2bec3' : '#3e2723');
+                ctx.fillRect(statueX + 15, 110, 30, 50);
+                ctx.fillRect(statueX + 22, 75, 16, 35);
+                ctx.fillRect(statueX + 38, 55, 4, 25);
+                ctx.fillStyle = '#f1c40f';
+                ctx.fillRect(statueX + 37, 50, 6, 7);
+
+                ctx.fillStyle = currentLevel === 1 ? '#1f2937' : (currentLevel === 2 ? '#dfe6e9' : '#4e342e');
+                ctx.fillRect(0, roadTop - 40, canvas.width, 40);
+                ctx.strokeStyle = currentLevel === 1 ? '#374151' : (currentLevel === 2 ? '#b2bec3' : '#6d4c41');
+                ctx.lineWidth = 6;
+                let bridgePostOffset = (roadScroll * 1.0) % 150;
+                for(let px = -150; px < canvas.width + 150; px += 150) {
+                    let currentPx = px - bridgePostOffset;
+                    ctx.beginPath();
+                    ctx.moveTo(currentPx, roadTop);
+                    ctx.lineTo(currentPx + 40, roadTop - 40);
+                    ctx.lineTo(currentPx + 80, roadTop);
+                    ctx.stroke();
+                }
+
+                let lampOffset = (roadScroll * 1.0) % 200;
+                for(let lx = -200; lx < canvas.width + 200; lx += 200) {
+                    let currentLx = lx - lampOffset;
+                    ctx.fillStyle = currentLevel === 2 ? '#636e72' : '#4b5563';
+                    ctx.fillRect(currentLx + 10, roadTop - 110, 6, 110);
+                    ctx.fillRect(currentLx, roadTop - 110, 18, 4);
+                    ctx.fillStyle = '#f1c40f';
+                    ctx.fillRect(currentLx - 2, roadTop - 106, 6, 6);
+                }
+            }
+
+            if (!isBlackout) {
+                ctx.fillStyle = '#222222';
+                ctx.fillRect(0, roadTop, canvas.width, canvas.height - roadTop);
+                ctx.fillStyle = '#374151';
+                ctx.fillRect(0, roadTop - 15, canvas.width, 15);
+                ctx.fillStyle = '#9ca3af';
+                ctx.fillRect(0, roadTop - 15, canvas.width, 3);
+                ctx.strokeStyle = '#f1c40f';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([35, 35]);
+                ctx.lineDashOffset = roadScroll;
+                ctx.beginPath();
+                ctx.moveTo(0, roadTop + (roadBottom - roadTop)/2);
+                ctx.lineTo(canvas.width, roadTop + (roadBottom - roadTop)/2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            speedParticles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = pt.life;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            let renderList = [];
+            obstacles.forEach(obs => {
+                if (obs.type === 'alcantarilla') {
+                    renderList.push({ type: 'alcantarilla_fondo', obj: obs, y: obs.y });
+                    renderList.push({ type: 'alcantarilla_borde', obj: obs, y: obs.y + obs.height });
+                } else {
+                    renderList.push({ type: 'obs', obj: obs, y: obs.y });
+                }
+            });
+
+            if (!player.isFallingIntoManhole && !player.isFlyingAway) {
+                renderList.push({ type: 'player', obj: player, y: player.y });
+            } else if (player.isFallingIntoManhole) {
+                renderList.push({ type: 'player_falling', obj: player, y: player.targetManhole.y });
+            } else if (player.isFlyingAway) {
+                renderList.push({ type: 'player_flying', obj: player, y: 9999 });
+            }
+
+            renderList.sort((a, b) => a.y - b.y);
+
+            renderList.forEach(item => {
+                if (item.type === 'alcantarilla_fondo') {
+                    let obs = item.obj;
+                    ctx.fillStyle = '#050505';
+                    ctx.beginPath();
+                    ctx.ellipse(obs.x + obs.width / 2, obs.y + obs.height / 2, 26, 18, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } 
+                else if (item.type === 'alcantarilla_borde') {
+                    let obs = item.obj;
+                    if (!isBlackout) {
+                        ctx.strokeStyle = '#555f6d';
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.ellipse(obs.x + obs.width / 2, obs.y + obs.height / 2, 28, 20, 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                }
+                else if (item.type === 'obs') {
+                    let obs = item.obj;
+                    if (isBlackout) {
+                        ctx.fillStyle = '#15151b';
+                        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                    } else {
+                        if (obs.type === 'barril_explosivo') {
+                            ctx.fillStyle = '#5c6570';
+                            ctx.fillRect(obs.x + 4, obs.y, obs.width - 8, obs.height);
+                            ctx.fillStyle = '#838e9d';
+                            ctx.fillRect(obs.x + 10, obs.y, 6, obs.height);
+                            ctx.fillStyle = '#2c3e50';
+                            ctx.fillRect(obs.x + 2, obs.y + 6, obs.width - 4, 5);
+                            ctx.fillRect(obs.x + 2, obs.y + obs.height - 11, obs.width - 4, 5);
+                            ctx.fillStyle = '#f1c40f';
+                            ctx.fillRect(obs.x + 4, obs.y + 16, obs.width - 8, 8);
+                            ctx.fillStyle = '#111';
+                            ctx.fillRect(obs.x + 10, obs.y + 16, 5, 8);
+                            ctx.fillRect(obs.x + 24, obs.y + 16, 5, 8);
+                            ctx.fillStyle = '#e74c3c';
+                            ctx.beginPath();
+                            ctx.arc(obs.x + obs.width/2, obs.y + 20, 3, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (obs.type === 'coche') {
+                            ctx.fillStyle = '#2980b9';
+                            ctx.beginPath();
+                            if (ctx.roundRect) {
+                                ctx.roundRect(obs.x + 4, obs.y + 10, obs.width - 8, obs.height - 14, [8, 8, 4, 4]);
+                            } else {
+                                ctx.rect(obs.x + 4, obs.y + 10, obs.width - 8, obs.height - 14);
+                            }
+                            ctx.fill();
+
+                            ctx.fillStyle = '#7f8c8d';
+                            ctx.fillRect(obs.x + 2, obs.y + 18, 3, 16);
+                            ctx.fillRect(obs.x + obs.width - 5, obs.y + 18, 3, 16);
+
+                            ctx.fillStyle = '#111111';
+                            ctx.fillRect(obs.x + 22, obs.y + 4, 56, 10);
+
+                            ctx.fillStyle = '#f1c40f';
+                            ctx.fillRect(obs.x, obs.y + 14, 4, 6);
+                            ctx.fillRect(obs.x + obs.width - 4, obs.y + 14, 4, 6);
+
+                            ctx.fillStyle = '#111';
+                            ctx.beginPath();
+                            ctx.arc(obs.x + 20, obs.y + obs.height - 3, 6, 0, Math.PI * 2);
+                            ctx.arc(obs.x + obs.width - 20, obs.y + obs.height - 3, 6, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else if (obs.type === 'camion') {
+                            ctx.fillStyle = '#e67e22';
+                            ctx.beginPath();
+                            if (ctx.roundRect) {
+                                ctx.roundRect(obs.x, obs.y + 10, 45, obs.height - 12, [6, 2, 2, 6]);
+                            } else {
+                                ctx.rect(obs.x, obs.y + 10, 45, obs.height - 12);
+                            }
+                            ctx.fill();
+
+                            ctx.fillStyle = '#111111';
+                            ctx.fillRect(obs.x + 8, obs.y + 4, 26, 10);
+
+                            ctx.fillStyle = '#7f8c8d';
+                            ctx.beginPath();
+                            if (ctx.roundRect) {
+                                ctx.roundRect(obs.x + 48, obs.y + 6, obs.width - 50, obs.height - 10, [6, 6, 6, 6]);
+                            } else {
+                                ctx.rect(obs.x + 48, obs.y + 6, obs.width - 50, obs.height - 10);
+                            }
+                            ctx.fill();
+
+                            ctx.fillStyle = '#bdc3c7';
+                            ctx.fillRect(obs.x + 55, obs.y + 20, obs.width - 65, 4);
+                            ctx.fillStyle = '#95a5a6';
+                            ctx.fillRect(obs.x, obs.y + obs.height - 4, obs.width, 4);
+
+                            ctx.fillStyle = '#111';
+                            ctx.beginPath();
+                            ctx.arc(obs.x + 18, obs.y + obs.height - 2, 7, 0, Math.PI * 2);
+                            ctx.arc(obs.x + 95, obs.y + obs.height - 2, 7, 0, Math.PI * 2);
+                            ctx.arc(obs.x + 125, obs.y + obs.height - 2, 7, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+                else if (item.type === 'player' || item.type === 'player_falling' || item.type === 'player_flying') {
+                    ctx.save();
+                    let scale = 1;
+                    if (item.type === 'player_falling') {
+                        scale = Math.max(0.1, 1 - player.fallProgress);
+                        ctx.translate(player.x + player.width / 2, player.y + player.height / 2);
+                        ctx.scale(scale, scale);
+                        ctx.translate(-(player.x + player.width / 2), -(player.y + player.height / 2));
+                    } else if (item.type === 'player_flying') {
+                        scale = Math.max(0.2, 1 - (player.flyProgress * 0.5));
+                        ctx.translate(player.x + player.width / 2, player.y + player.height / 2);
+                        ctx.rotate(player.flyProgress * Math.PI * 2);
+                        ctx.scale(scale, scale);
+                        ctx.translate(-(player.x + player.width / 2), -(player.y + player.height / 2));
+                    }
+
+                    let bikeX = player.x;
+                    let bikeY = player.y;
+
+                    let wheelAngle = roadScroll * 0.2;
+
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(bikeX + 10, bikeY + 40, 11, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#00ffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    for(let r = 0; r < 4; r++) {
+                        let angle = wheelAngle + (r * Math.PI / 4);
+                        ctx.moveTo(bikeX + 10, bikeY + 40);
+                        ctx.lineTo(bikeX + 10 + Math.cos(angle) * 10, bikeY + 40 + Math.sin(angle) * 10);
+                    }
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.translate(bikeX + 40, bikeY + 40);
+                    ctx.rotate(player.steerAngle);
+                    
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 11, 0, Math.PI * 2);
+                    ctx.stroke();
+                    
+                    ctx.strokeStyle = '#00ffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    for(let r = 0; r < 4; r++) {
+                        let angle = wheelAngle + (r * Math.PI / 4);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(Math.cos(angle) * 10, Math.sin(angle) * 10);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.strokeStyle = playerChoice === 'Pichus' ? '#00a8ff' : '#ff6b81';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(bikeX + 10, bikeY + 40);
+                    ctx.lineTo(bikeX + 24, bikeY + 20);
+                    ctx.lineTo(bikeX + 40, bikeY + 40);
+                    ctx.lineTo(bikeX + 20, bikeY + 40);
+                    ctx.closePath();
+                    ctx.stroke();
+
+                    if (playerChoice === 'Pichus') {
+                        ctx.fillStyle = '#f1c27d';
+                        ctx.beginPath();
+                        ctx.arc(bikeX + 23, bikeY + 3, 14, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#00a8ff';
+                        ctx.beginPath();
+                        ctx.arc(bikeX + 23, bikeY - 2, 14, Math.PI, Math.PI * 2, false);
+                        ctx.fill();
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(bikeX + 18, bikeY + 2, 3, 3);
+                        ctx.fillRect(bikeX + 26, bikeY + 2, 3, 3);
+                    } else {
+                        ctx.fillStyle = '#f1c27d';
+                        ctx.beginPath();
+                        ctx.arc(bikeX + 23, bikeY + 3, 14, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#ff6b81';
+                        ctx.beginPath();
+                        ctx.arc(bikeX + 23, bikeY - 2, 14, Math.PI, Math.PI * 2, false);
+                        ctx.fill();
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(bikeX + 26, bikeY - 8, 8, 5);
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(bikeX + 18, bikeY + 2, 3, 3);
+                        ctx.fillRect(bikeX + 26, bikeY + 2, 3, 3);
+                    }
+
+                    if (isBlackout) {
+                        let gradient = ctx.createRadialGradient(bikeX + 35, bikeY + 20, 5, bikeX + 120, bikeY + 20, 140);
+                        gradient.addColorStop(0, 'rgba(255, 255, 220, 0.85)');
+                        gradient.addColorStop(0.4, 'rgba(255, 255, 100, 0.25)');
+                        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+                        ctx.fillStyle = gradient;
+                        ctx.beginPath();
+                        ctx.moveTo(bikeX + 35, bikeY + 20);
+                        ctx.lineTo(bikeX + 200, bikeY - 50);
+                        ctx.lineTo(bikeX + 200, bikeY + 90);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+            });
+
+            if (isCountingDown) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 70px "Teko", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let text = countdownValue > 0 ? countdownValue : "¡A RODAR!";
+                ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+            }
+
+            if (gameOverState) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#ff4500';
+                ctx.font = 'bold 50px "Teko", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(gameOverMessage, canvas.width / 2, canvas.height / 2 - 35);
+
+                ctx.fillStyle = '#ffd700';
+                ctx.font = 'bold 30px "Teko", sans-serif';
+                ctx.fillText(`Tiempo: ${survivalTime} Segundos`, canvas.width / 2, canvas.height / 2 + 10);
+
+                ctx.fillStyle = '#00ffff';
+                ctx.font = '18px "Montserrat", sans-serif';
+                ctx.fillText("¡Récord Registrado!", canvas.width / 2, canvas.height / 2 + 45);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '14px "Montserrat", sans-serif';
+                ctx.fillText("Toca la pantalla o presiona ENTER para reintentar", canvas.width / 2, canvas.height / 2 + 80);
+            }
+        }
+
+        function drawRoundedBuilding(x, y, width, height, level) {
+            ctx.fillStyle = level === 1 ? '#111827' : (level === 2 ? '#6c7a89' : '#3b2f2f');
+            ctx.beginPath();
+            if (ctx.roundRect) {
+                ctx.roundRect(x, y, width, height, [12, 12, 0, 0]);
+            } else {
+                ctx.rect(x, y, width, height);
+            }
+            ctx.fill();
+
+            let windowColor = level === 1 ? '#f39c12' : (level === 2 ? '#dfe6e9' : '#fab1a0');
+            ctx.fillStyle = windowColor;
+
+            let wxStep = 16;
+            let wyStep = 20;
+            for(let wx = x + 8; wx < x + width - 10; wx += wxStep) {
+                for(let wy = y + 10; wy < y + height - 15; wy += wyStep) {
+                    ctx.fillRect(wx, wy, 8, 12);
+
+                    if ((wx + wy) % 3 === 0) {
+                        ctx.fillStyle = level === 1 ? '#111' : '#2d3436';
+                        ctx.beginPath();
+                        ctx.arc(wx + 4, wy + 4, 3, 0, Math.PI * 2);
+                        ctx.fillRect(wx + 2, wy + 7, 4, 5);
+                        ctx.fillStyle = windowColor;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
